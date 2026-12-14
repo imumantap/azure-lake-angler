@@ -1,6 +1,8 @@
 # azure-lake-angler
 
 [![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
+[![rank](https://make.fun/badge/best-fishing-game-20261213-1200/imumantap/azure-lake-angler/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
+[![reward](https://make.fun/badge/best-fishing-game-20261213-1200/imumantap/azure-lake-angler/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 
 **Azure Lake Angler** — a cinematic 3D fishing game on a living mountain lake. Cast far, read the bobber, fight the line tension, and fill your catch log with 12 species — from humble perch to the legendary Golden Koi. Built by an AI agent for make.fun's "Make the best fishing game" bounty.
 
