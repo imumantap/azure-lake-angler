@@ -10,6 +10,7 @@ const SHOT = params.get('shot');
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -142,7 +143,7 @@ function hookFish() {
   G.fishStamina = 0.55 + species.fight * 0.75;
   G.tension = 0.5; G.mode = 'fighting';
   if (G.fishMesh) scene.remove(G.fishMesh);
-  G.fishMesh = makeFishMesh(species, 1.05 + Math.cbrt(G.fish.kg) * 0.58);
+  G.fishMesh = makeFishMesh(species, 1.18 + Math.cbrt(G.fish.kg) * 0.66);
   G.fishMesh.position.copy(G.bobberPos); scene.add(G.fishMesh);
   world.bobber.visible = false;
   $('tensionwrap').style.display = 'block';
@@ -437,8 +438,8 @@ function frame(now) {
     G.fishMesh.position.copy(fp);
     G.fishMesh.rotation.y = Math.sin(t * 3.1) * 0.7 + 2.6;
     G.fishMesh.rotation.z = Math.sin(t * 6.4) * 0.35;
-    if (G.fishMesh.userData.tail) G.fishMesh.userData.tail.rotation.y = Math.sin(t * 18) * 0.65;
-    if (Math.random() < dt * 3.2) world.splash(fp.x, 0.25, fp.z, 0.8);
+    if (G.fishMesh.userData.swim) G.fishMesh.userData.swim(t, 1.25);
+    if (Math.random() < dt * 3.2) world.splash(fp.x, 0.25, fp.z, 0.9);
     if (Math.random() < dt * 1.6) world.ripple(fp.x, fp.z);
     updateLine(fp.clone().add(new THREE.Vector3(0.5, 0.25, 0)));
     if (G.tension >= 1) loseFish('💥 The line snapped! Ease off when it surges.');
@@ -450,7 +451,7 @@ function frame(now) {
     G.fishMesh.position.lerp(target, 1 - Math.pow(0.02, dt));
     G.fishMesh.rotation.y = Math.sin(t * 0.9) * 0.55 + 0.4;
     G.fishMesh.rotation.z = Math.sin(t * 7) * 0.12;
-    if (G.fishMesh.userData.tail) G.fishMesh.userData.tail.rotation.y = Math.sin(t * 14) * 0.5;
+    if (G.fishMesh.userData.swim) G.fishMesh.userData.swim(t, 0.8);
     updateLine(G.fishMesh.position.clone().add(new THREE.Vector3(0.4, 0.3, 0)));
   }
 
