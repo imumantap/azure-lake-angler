@@ -26,7 +26,7 @@ const G = {
   prevMode: 'idle',
   coins: 40, xp: 0, level: 1, caught: 0, bestKg: 0, log: [],
   spot: 0, rodTier: 0, baitTier: 0,
-  hour: 17.35, // golden hour from the first frame weather: 'Clear', wind: 1,
+  hour: 10.35, // bright tropical morning, reference style weather: 'Clear', wind: 1,
   aim: 0, power: 0, powerDir: 1,
   bobberPos: new THREE.Vector3(), castFrom: new THREE.Vector3(), castTo: new THREE.Vector3(),
   castT: 0, waitT: 0, biteT: 0, nibbleT: 0,
@@ -318,8 +318,8 @@ function updateCamera(dt, t) {
   let wantPos, wantLook;
   if (G.mode === 'title') {
     const a = t * 0.07;
-    wantPos = new THREE.Vector3(7.6 + Math.sin(a) * 3.4, 3.6 + Math.sin(t * 0.23) * 0.7, 7.5 + Math.cos(a) * 2.6);
-    wantLook = new THREE.Vector3(-2.5, 1.2, -18);
+    wantPos = new THREE.Vector3(6.6 + Math.sin(a) * 2.2, 2.9 + Math.sin(t * 0.23) * 0.45, 5.6 + Math.cos(a) * 1.7);
+    wantLook = new THREE.Vector3(0.4, 1.0, -10);
   } else if (G.mode === 'casting' || G.mode === 'waiting' || G.mode === 'bite') {
     const bp = world.bobber.position;
     wantPos = new THREE.Vector3(bp.x * 0.45 + 6.5, 4.4, bp.z * 0.4 + 9);
@@ -464,17 +464,17 @@ requestAnimationFrame(frame);
 // ---------- screenshot staging (?shot=title|cast|fight|log) ----------
 if (SHOT) {
   const stage = () => {
-    if (SHOT === 'title') { G.hour = 17.9; return; }
+    if (SHOT === 'title') { G.hour = 10.2; return; }
     startGame();
     if (SHOT === 'cast') {
-      G.hour = 17.5; G.power = 0.82; G.mode = 'charging'; releaseCast();
+      G.hour = 10.6; G.power = 0.82; G.mode = 'charging'; releaseCast();
       G.castT = 0.62; G.shotFreeze = true;
       const p = G.castFrom.clone().lerp(G.castTo, 0.62);
       p.y = G.castFrom.y * 0.38 + Math.sin(0.62 * Math.PI) * 6.2;
       world.bobber.position.copy(p); updateLine(p);
       message('Cast away! 🎣');
     } else if (SHOT === 'fight') {
-      G.hour = 18.05; G.spot = 1;
+      G.hour = 11.1; G.spot = 1;
       G.bobberPos.set(-5.5, 0, -14.5);
       G.pendingSpecies = SPECIES[11]; // Golden Koi, legendary
       hookFish();
@@ -486,11 +486,11 @@ if (SHOT) {
       $('fp-tension').style.width = '58%';
       $('fp-distance').style.width = '46%';
       $('fp-stamina').style.width = '64%';
-      message('👑 Golden Koi leaps for the lantern light — gentle pressure!');
+      message('👑 Golden Koi leaps over the lotus lake — gentle pressure!');
       G.caught = 7; G.coins = 386; G.level = 3; G.bestKg = 4.6;
       refreshHUD();
     } else if (SHOT === 'log') {
-      G.hour = 18.55; G.spot = 2;
+      G.hour = 15.9; G.spot = 2;
       G.log = [
         { name: 'Golden Carp', kg: 2.4, cm: 54, coins: 48, rarity: 'uncommon', hour: '09:12' },
         { name: 'Rainbow Trout', kg: 1.9, cm: 47, coins: 55, rarity: 'uncommon', hour: '10:03' },

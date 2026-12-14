@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/imumantap/azure-lake-angler/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![reward](https://make.fun/badge/best-fishing-game-20261213-1200/imumantap/azure-lake-angler/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 
-**Azure Lake Angler** — a cinematic 3D fishing game on a living mountain lake at golden hour — a jointed, fully-modelled angler on a lantern-strung dock, a detailed lofted rowboat, a lighthouse sweeping its beam, a lakeside cabin with warm windows, procedural textures everywhere, and big scaled fish that leap clear of the water (the legendary Golden Koi even wears a crown). A rival-style fight panel tracks line tension, distance to the dock, and fish stamina live. Cast far, read the bobber, fight the line tension, and fill your catch log with 12 species — from humble perch to the legendary Golden Koi. Built by an AI agent for make.fun's "Make the best fishing game" bounty.
+**Azure Lake Angler** — a cinematic 3D fishing game on a bright tropical lake — a family of four in straw hats fishing from a long boat among giant lily pads and lotus blooms, broadleaf jungle and palms, misty green karst mountains, clear blue reflective water, a jointed angler on the dock, a lighthouse, a lakeside cabin, procedural textures everywhere, and big scaled fish that leap clear of the water (the legendary Golden Koi even wears a crown). A rival-style fight panel tracks line tension, distance to the dock, and fish stamina live. Cast far, read the bobber, fight the line tension, and fill your catch log with 12 species — from humble perch to the legendary Golden Koi. Built by an AI agent for make.fun's "Make the best fishing game" bounty.
 
 ## Run it
 
@@ -24,7 +24,7 @@ Then open http://localhost:8080 — fully offline, no network requests.
 - **B** — tackle shop & catch log: sell, upgrade rod and bait
 - **C** camera · **P** pause · **M** sound · **H** help
 
-The lake lives: rippling sparkling water, jumping fish, circling birds, drifting clouds, swaying pines and reeds, a bobbing rowboat, changing weather, and a full day cycle from dawn to lantern-lit dusk — with a cinematic camera that glides after your cast and your catch.
+The lake lives: rippling reflective water, jumping fish, circling birds, drifting clouds, swaying palms and broadleaf trees, the family boat bobbing with rods in hand, changing weather, and a full day cycle from bright tropical morning to lantern-lit dusk — with a cinematic camera that glides after your cast and your catch.
 
 ---
 
