@@ -142,37 +142,40 @@ function makeRock(scale = 1) {
 }
 function makeMountain(x, z, h, r, snowLine) {
   const g = new THREE.Group();
-  const geo = new THREE.ConeGeometry(r, h, 11, 4);
+  const profile = [];
+  for (let i = 0; i <= 24; i++) { const k = i / 24; profile.push(new THREE.Vector2(Math.max(0.01, r * Math.pow(1 - k, 1.15)), k * h)); }
+  const geo = new THREE.LatheGeometry(profile, 72);
   const pos = geo.attributes.position;
+  const seed = x * 0.37 + z * 0.91;
   for (let v = 0; v < pos.count; v++) {
-    const y = pos.getY(v);
-    if (y < h * 0.48) { pos.setX(v, pos.getX(v) * rand(0.85, 1.18)); pos.setZ(v, pos.getZ(v) * rand(0.85, 1.18)); }
+    const px = pos.getX(v), py = pos.getY(v), pz = pos.getZ(v);
+    const k = THREE.MathUtils.clamp(py / h, 0, 1);
+    const ang = Math.atan2(pz, px);
+    // smooth ridge noise: layered sines of angle, fading near the peak so the cap stays clean
+    const ridge = Math.sin(ang * 3 + seed) * 0.07 + Math.sin(ang * 6 + seed * 2.3) * 0.03;
+    const bulge = 1 + ridge * (1 - k) * (1 - k) + Math.sin(k * Math.PI) * 0.05;
+    pos.setX(v, px * bulge); pos.setZ(v, pz * bulge);
   }
   geo.computeVertexNormals();
-  { // paint by altitude: forest foot, bare rock, snow cap (warm-lit at dusk)
+  { // paint by altitude: bright green forest -> warm rock -> clean white snow
     const p2 = geo.attributes.position, cols = new Float32Array(p2.count * 3);
-    const cForest = new THREE.Color(0x22402a), cRock = new THREE.Color(0x49536a),
-      cSnow = new THREE.Color(0xdcc7ae), tc = new THREE.Color();
+    const cForest = new THREE.Color(0x3d7a44), cForestHi = new THREE.Color(0x5d8a52),
+      cRock = new THREE.Color(0x8a7a72), cSnow = new THREE.Color(0xfff6ea), tc = new THREE.Color();
     for (let v = 0; v < p2.count; v++) {
-      const k = THREE.MathUtils.clamp(p2.getY(v) / h + 0.5, 0, 1);
-      if (k < 0.34) tc.copy(cForest).lerp(cRock, k / 0.34);
-      else if (k < snowLine) tc.copy(cRock);
-      else tc.copy(cRock).lerp(cSnow, Math.min(1, (k - snowLine) / 0.16));
-      const jitter = 0.92 + Math.random() * 0.16;
+      const k = THREE.MathUtils.clamp(p2.getY(v) / h, 0, 1);
+      const ang = Math.atan2(p2.getZ(v), p2.getX(v));
+      const snowEdge = snowLine + Math.sin(ang * 6 + seed * 3) * 0.035; // wavy natural snowline
+      if (k < 0.55) tc.copy(cForest).lerp(cForestHi, k / 0.55);
+      else if (k < snowEdge) tc.copy(cForestHi).lerp(cRock, Math.min(1, (k - 0.55) / 0.18));
+      else tc.copy(cRock).lerp(cSnow, Math.min(1, (k - snowEdge) / 0.09));
+      const jitter = 1;
       cols[v * 3] = tc.r * jitter; cols[v * 3 + 1] = tc.g * jitter; cols[v * 3 + 2] = tc.b * jitter;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
   }
-  const body = new THREE.Mesh(geo, mat({ vertexColors: true, roughness: 1, flatShading: true }));
-  body.position.y = h / 2 - 1; g.add(body);
-  const snow = new THREE.Mesh(new THREE.ConeGeometry(r * (1 - snowLine) * 1.02, h * (1 - snowLine), 11),
-    mat({ color: 0xd8c2a4, roughness: 0.6, flatShading: true }));
-  snow.position.y = h - (h * (1 - snowLine)) / 2 - 1; g.add(snow);
-  // forested skirt
-  const skirt = new THREE.Mesh(new THREE.ConeGeometry(r * 1.06, h * 0.34, 11),
-    mat({ color: 0x2c4f34, map: TEX.needles, roughness: 1, flatShading: true }));
-  skirt.position.y = h * 0.17 - 1; g.add(skirt);
-  g.position.set(x, 0, z); g.rotation.y = rand(0, 3);
+  const body = new THREE.Mesh(geo, mat({ vertexColors: true, roughness: 0.95 }));
+  body.position.y = -1; g.add(body);
+  g.position.set(x, 0, z); g.rotation.y = seed;
   return g;
 }
 function makeCloud() {
@@ -823,7 +826,7 @@ export function buildWorld(renderer) {
   scene.add(sun);
   const hemi = new THREE.HemisphereLight(0xffc9a3, 0x2e4a3e, 0.75);
   scene.add(hemi);
-  const fill = new THREE.DirectionalLight(0xffd9b0, 0.75);
+  const fill = new THREE.DirectionalLight(0xffe2c0, 1.15);
   fill.position.set(20, 12, 34); scene.add(fill);
 
   // sunset sky dome: gradient + sun glow around the sun direction
@@ -1024,12 +1027,12 @@ export function buildWorld(renderer) {
     }
   }
 
-  scene.add(makeMountain(-70, -118, 36, 46, 0.66));
-  scene.add(makeMountain(2, -136, 44, 54, 0.6));
-  scene.add(makeMountain(80, -110, 33, 42, 0.68));
-  scene.add(makeMountain(-98, -42, 36, 34, 0.7));
-  scene.add(makeMountain(100, -32, 38, 36, 0.68));
-  scene.add(makeMountain(-34, -140, 42, 48, 0.64));
+  scene.add(makeMountain(-70, -118, 36, 46, 0.8));
+  scene.add(makeMountain(2, -136, 44, 54, 0.76));
+  scene.add(makeMountain(80, -110, 33, 42, 0.82));
+  scene.add(makeMountain(-98, -42, 36, 34, 0.84));
+  scene.add(makeMountain(100, -32, 38, 36, 0.82));
+  scene.add(makeMountain(-34, -140, 42, 48, 0.78));
 
   // wooden dock with plank texture, rails, props
   const dock = new THREE.Group();
@@ -1468,24 +1471,24 @@ export function buildWorld(renderer) {
       const ang = (hour - 6) / 13 * Math.PI;
       const sunDir = new THREE.Vector3(Math.cos(ang) * 0.85, Math.max(0.05, Math.sin(ang) * 0.85), -0.62).normalize();
       sun.position.copy(sunDir).multiplyScalar(72);
-      sun.intensity = 0.35 + dayK * 1.55 + goldK * 1.25 - nightK * 0.2;
+      sun.intensity = 0.6 + dayK * 1.9 + goldK * 1.5 - nightK * 0.3;
       sun.color.copy(new THREE.Color(0xfff1d6)).lerp(new THREE.Color(0xff8a3d), goldK * 0.9);
-      hemi.intensity = 0.45 + dayK * 0.4;
+      hemi.intensity = 0.85 + dayK * 0.55 + goldK * 0.25;
       hemi.color.copy(new THREE.Color(0xbfe0f5)).lerp(new THREE.Color(0xffc4a0), goldK);
       const mix3 = (day, gold, night) => new THREE.Color(day)
         .lerp(new THREE.Color(gold), goldK).lerp(new THREE.Color(night), nightK);
-      sky.material.uniforms.top.value.copy(mix3(0x3f8fd2, 0x46589b, 0x101c38));
-      sky.material.uniforms.mid.value.copy(mix3(0xa8d8f0, 0xd97e5f, 0x27355c));
+      sky.material.uniforms.top.value.copy(mix3(0x5fb2e8, 0x6a7fc0, 0x16223e));
+      sky.material.uniforms.mid.value.copy(mix3(0xc4e6f5, 0xf09a6d, 0x2e3d66));
       sky.material.uniforms.low.value.copy(mix3(0xffe3b3, 0xffb84d, 0x3a3350));
       sky.material.uniforms.sunDir.value.copy(sunDir);
       sky.material.uniforms.glow.value = 0.3 + goldK * 1.2 + dayK * 0.2 - nightK * 0.25;
-      scene.fog.color.copy(mix3(0xbfe0ee, 0xf0a878, 0x1d2947));
-      scene.fog.near = 38 + dayK * 14; scene.fog.far = 118 + dayK * 34;
+      scene.fog.color.copy(mix3(0xd2ecf5, 0xf7bd8d, 0x22304e));
+      scene.fog.near = 55 + dayK * 18; scene.fog.far = 175 + dayK * 40;
       for (const m of mists) {
         m.material.opacity = 0.14 + goldK * 0.5 + nightK * 0.18;
         m.material.color.copy(mix3(0xeaf4fa, 0xffc9a0, 0x8fa8c8));
       }
-      waterMat.color.copy(mix3(0x1a7fa8, 0x2a637f, 0x0d2c44));
+      waterMat.color.copy(mix3(0x2fa3cc, 0x3d8cae, 0x14344e));
       waterMat.specular.copy(mix3(0xcfefff, 0xffb066, 0x8fb6d9));
       glitter.material.opacity = 0.06 + goldK * 0.4;
       sunDisc.position.copy(sunDir).multiplyScalar(168);
@@ -1505,7 +1508,7 @@ export function buildWorld(renderer) {
       stringLight.intensity = 2.5 + lampK * 9;
       for (const c of clouds)
         c.userData.mat.color.copy(mix3(0xffffff, 0xffb98f, 0x4a5570));
-      renderer.toneMappingExposure = 0.95 + dayK * 0.22 + goldK * 0.08;
+      renderer.toneMappingExposure = 1.22 + dayK * 0.25 + goldK * 0.12 - nightK * 0.35;
       return { dayK, duskK, nightK };
     },
   };
