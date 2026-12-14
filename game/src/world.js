@@ -704,10 +704,10 @@ function limb(r1, r2, len, material) {
 }
 function makeAngler() {
   const g = new THREE.Group();
-  const skin = new THREE.MeshPhysicalMaterial({ color: 0xe2aa7c, roughness: 0.52, clearcoat: 0.35, clearcoatRoughness: 0.6, sheen: 0.4, sheenColor: 0xffc9a0 });
-  const jacketM = mat({ color: 0xd96f26, map: TEX.fabric, roughness: 0.85 });
-  const vestM = mat({ color: 0x4c7a4c, map: TEX.fabric, roughness: 0.9 });
-  const pantsM = mat({ color: 0x33526b, map: TEX.fabric, roughness: 0.92 });
+  const skin = new THREE.MeshPhysicalMaterial({ color: 0xf0b98e, roughness: 0.52, clearcoat: 0.35, clearcoatRoughness: 0.6, sheen: 0.4, sheenColor: 0xffc9a0 });
+  const jacketM = mat({ color: 0x2e9be6, map: TEX.fabric, roughness: 0.85 });
+  const vestM = mat({ color: 0x1e7fa8, map: TEX.fabric, roughness: 0.9 });
+  const pantsM = mat({ color: 0xd8c49a, map: TEX.fabric, roughness: 0.92 });
   const bootM = mat({ color: 0x2e4034, roughness: 0.55 });
   const hairM = new THREE.MeshPhysicalMaterial({ color: 0x4a3421, roughness: 0.62, sheen: 0.8, sheenColor: 0xa8763e });
 
@@ -797,16 +797,16 @@ function makeAngler() {
   for (const side of [-1, 1]) {
     const ear = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), skin);
     ear.scale.set(0.45, 1, 0.7); ear.position.set(side * 0.21, 0, 0); headG.add(ear);
-    const eyeW = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8),
+    const eyeW = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10),
       mat({ color: 0xffffff, roughness: 0.25 }));
     eyeW.position.set(side * 0.085, 0.045, -0.205); headG.add(eyeW);
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 8),
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8),
       mat({ color: 0x2c1d12, roughness: 0.2 }));
     iris.position.set(side * 0.085, 0.045, -0.232); headG.add(iris);
     const brow = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.02, 0.02), hairM);
     brow.position.set(side * 0.088, 0.115, -0.21); brow.rotation.z = -side * 0.15; headG.add(brow);
     const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8),
-      mat({ color: 0xd98f63, roughness: 0.8 }));
+      mat({ color: 0xf2a18a, roughness: 0.85 }));
     cheek.scale.set(1, 0.7, 0.5); cheek.position.set(side * 0.13, -0.07, -0.17); headG.add(cheek);
   }
   const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 6, 14, Math.PI * 0.8),
@@ -819,7 +819,7 @@ function makeAngler() {
   const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 14), hairM);
   hairBack.scale.set(0.98, 1.02, 1); hairBack.position.set(0, 0.05, 0.045); headG.add(hairBack);
   head.position.z = -0.015; // face proud of the hair shell
-  const hatM = mat({ color: 0xc9a855, map: TEX.fabric, roughness: 1 });
+  const hatM = mat({ color: 0xe3c078, map: TEX.fabric, roughness: 1 });
   const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.035, 26), hatM);
   brim.position.y = 0.17; brim.rotation.x = 0.06; brim.castShadow = true; headG.add(brim);
   const crown = new THREE.Mesh(new THREE.SphereGeometry(0.245, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hatM);
@@ -865,139 +865,14 @@ function makeAngler() {
   return g;
 }
 
-/* ---------- family in the long boat (reference style) ---------- */
-function makePerson(o) {
-  const g = new THREE.Group();
-  const skin = new THREE.MeshPhysicalMaterial({ color: o.skin, roughness: 0.5, clearcoat: 0.3, sheen: 0.4, sheenColor: 0xffc9a0 });
-  const shirtM = mat({ color: o.shirt, map: TEX.fabric, roughness: 0.85 });
-  const shortsM = mat({ color: o.shorts, map: TEX.fabric, roughness: 0.9 });
-  const hairM = new THREE.MeshPhysicalMaterial({ color: o.hair, roughness: 0.6, sheen: 0.8, sheenColor: 0xb98a5e });
-  const seatY = o.seated ? 0.52 : 0;
-  // torso: soft tapered capsule, bright clothes
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 0.42, 8, 16), shirtM);
-  torso.scale.set(1.08, 1, 0.78); torso.position.y = seatY + 0.62; torso.castShadow = true; g.add(torso);
-  const hips = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), shortsM);
-  hips.scale.set(1.05, 0.72, 0.85); hips.position.y = seatY + 0.3; g.add(hips);
-  // legs
-  for (const side of [-1, 1]) {
-    if (o.seated) {
-      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.3, 6, 10), skin);
-      thigh.position.set(side * 0.14, seatY + 0.22, -0.3); thigh.rotation.x = Math.PI / 2 - 0.18;
-      thigh.castShadow = true; g.add(thigh);
-      const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.3, 6, 10), skin);
-      shin.position.set(side * 0.14, seatY - 0.08, -0.52); g.add(shin);
-      const foot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8),
-        mat({ color: 0xe86a4a, roughness: 0.7 }));
-      foot.scale.set(0.8, 0.45, 1.7); foot.position.set(side * 0.14, seatY - 0.34, -0.58); g.add(foot);
-    } else {
-      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.42, 6, 10), skin);
-      leg.position.set(side * 0.14, 0.32, 0); leg.castShadow = true; g.add(leg);
-      const shortLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.15, 0.3, 10), shortsM);
-      shortLeg.position.set(side * 0.14, 0.52, 0); g.add(shortLeg);
-      const foot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8),
-        mat({ color: 0xe86a4a, roughness: 0.7 }));
-      foot.scale.set(0.8, 0.45, 1.7); foot.position.set(side * 0.14, 0.04, -0.06); g.add(foot);
-    }
-  }
-  // head: big, friendly, animation-style face
-  const headG = new THREE.Group(); headG.position.y = seatY + 1.22; g.add(headG);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 24, 18), skin);
-  head.scale.set(0.94, 1.06, 0.98); head.castShadow = true; headG.add(head);
-  const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.285, 20, 14), hairM);
-  hairBack.scale.set(1, o.female ? 1.45 : 1.05, 1);
-  hairBack.position.set(0, o.female ? -0.16 : 0.06, 0.07); headG.add(hairBack);
-  head.position.z = -0.02;
-  if (o.female) for (const side of [-1, 1]) {
-    const lock = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.42, 6, 10), hairM);
-    lock.position.set(side * 0.24, -0.34, -0.05); headG.add(lock);
-  }
-  for (const side of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), skin);
-    ear.scale.set(0.45, 1, 0.7); ear.position.set(side * 0.25, -0.02, 0); headG.add(ear);
-    const eyeW = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10),
-      mat({ color: 0xffffff, roughness: 0.2 }));
-    eyeW.scale.set(0.85, 1.25, 0.6); eyeW.position.set(side * 0.1, 0.03, -0.24); headG.add(eyeW);
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8),
-      mat({ color: 0x3a2412, roughness: 0.15 }));
-    iris.position.set(side * 0.1, 0.035, -0.272); headG.add(iris);
-    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.009, 6, 6),
-      new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    glint.position.set(side * 0.1 + 0.012, 0.055, -0.29); headG.add(glint);
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.018, 0.02), hairM);
-    brow.position.set(side * 0.102, 0.13, -0.245); brow.rotation.z = side * 0.18; headG.add(brow);
-    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 8),
-      mat({ color: 0xf2a18a, roughness: 0.85 }));
-    cheek.scale.set(1, 0.68, 0.45); cheek.position.set(side * 0.155, -0.09, -0.2); headG.add(cheek);
-  }
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), skin);
-  nose.scale.set(0.8, 1.2, 1); nose.position.set(0, -0.04, -0.27); headG.add(nose);
-  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.014, 6, 16, Math.PI * 0.85),
-    mat({ color: 0xa85a44, roughness: 0.7 }));
-  smile.position.set(0, -0.13, -0.245); smile.rotation.set(0.2, 0, Math.PI * 1.08); headG.add(smile);
-  // straw hat like the reference
-  const hatM = mat({ color: 0xe3c078, map: TEX.fabric, roughness: 1 });
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.5, 0.035, 26), hatM);
-  brim.position.y = 0.2; brim.rotation.x = 0.05; brim.castShadow = true; headG.add(brim);
-  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hatM);
-  crown.position.y = 0.19; crown.castShadow = true; headG.add(crown);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.285, 0.075, 22),
-    mat({ color: o.band || 0x8a5a34, roughness: 0.9 }));
-  band.position.y = 0.23; headG.add(band);
-  // arms forward holding a fishing rod
-  const arms = [];
-  for (const side of [-1, 1]) {
-    const shoulder = new THREE.Group();
-    shoulder.position.set(side * 0.3, seatY + 0.88, 0);
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.26, 6, 10), shirtM);
-    upper.position.y = -0.17; upper.castShadow = true; shoulder.add(upper);
-    const elbow = new THREE.Group(); elbow.position.y = -0.36;
-    const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.24, 6, 10), skin);
-    fore.position.y = -0.15; elbow.add(fore);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), skin);
-    hand.scale.set(0.85, 1.1, 0.95); hand.position.y = -0.34; elbow.add(hand);
-    shoulder.add(elbow); g.add(shoulder);
-    shoulder.rotation.x = 0.95 + (side > 0 ? 0.22 : 0);
-    shoulder.rotation.z = side * -0.28;
-    elbow.rotation.x = 0.55 + (side > 0 ? -0.3 : 0.15);
-    arms.push({ shoulder, elbow });
-  }
-  const rodG = new THREE.Group();
-  rodG.position.set(0.1, seatY + 0.62, -0.52);
-  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.034, 3.1, 8),
-    mat({ color: 0x2c3e50, roughness: 0.35, metalness: 0.4 }));
-  rod.position.y = 1.55; rod.castShadow = true; rodG.add(rod);
-  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.048, 0.5, 10),
-    mat({ color: 0x8a6238, map: TEX.wood, roughness: 0.95 }));
-  grip.position.y = 0.2; rodG.add(grip);
-  const reel = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.07, 14),
-    mat({ color: 0xb8c4cc, metalness: 0.85, roughness: 0.28 }));
-  reel.rotation.x = Math.PI / 2; reel.position.set(0, 0.5, 0.12); rodG.add(reel);
-  rodG.rotation.x = -0.78; rodG.rotation.z = o.rodTilt || 0.12;
-  g.add(rodG);
-  g.scale.setScalar(o.scale || 1);
-  g.userData = { headG, arms, rodG, phase: Math.random() * 6.28 };
-  return g;
-}
-function makeFamilyBoat() {
+/* ---------- empty long boat (reference style, no extra characters) ---------- */
+function makeLongBoat() {
   const g = new THREE.Group();
   const boat = makeBoat();
   boat.scale.set(1.12, 1, 1.62); // long canoe like the reference
   g.add(boat);
-  const people = [
-    // mother standing, red top; daughter seated yellow; father seated blue; son seated
-    { z: -2.35, x: 0.05, seated: false, female: true, skin: 0xf0b98e, hair: 0x5a3620, shirt: 0xe83a30, shorts: 0xf2d8a8, band: 0x8a5a34, scale: 0.98, rodTilt: 0.2 },
-    { z: -0.95, x: -0.08, seated: true, female: true, skin: 0xf4c49a, hair: 0x4a2c18, shirt: 0xffd23e, shorts: 0xff9a3e, band: 0x6e4c2a, scale: 0.72, rodTilt: -0.08 },
-    { z: 0.75, x: 0.02, seated: true, female: false, skin: 0xeab086, hair: 0x4a2e1a, shirt: 0x2e9be6, shorts: 0xd8c49a, band: 0x2e6f7e, scale: 1.0, rodTilt: 0.16 },
-    { z: 2.25, x: -0.05, seated: true, female: false, skin: 0xf4c49a, hair: 0x3a2412, shirt: 0x7fd4f2, shorts: 0xff7a3e, band: 0xc23b2e, scale: 0.76, rodTilt: -0.14 },
-  ];
-  const members = [];
-  for (const o of people) {
-    const person = makePerson(o);
-    person.position.set(o.x, o.seated ? 0.34 : -0.18, o.z);
-    person.rotation.y = Math.PI / 2; // face the camera side of the boat
-    g.add(person); members.push(person);
-  }
-  // green + blue buckets between them, like the reference
+  const members = []; // one angler only (on the dock) — no extra characters
+  // green + blue buckets in the boat, like the reference
   for (const [bx, bz, col] of [[-0.42, -0.05, 0x27ae60], [-0.45, 1.65, 0x2478c2]]) {
     const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.21, 0.44, 14),
       mat({ color: col, roughness: 0.5 }));
@@ -1380,15 +1255,15 @@ export function buildWorld(renderer) {
   const mooring = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ropePts), 20, 0.03, 6),
     mat({ color: 0xcbb489, roughness: 1 }));
   scene.add(mooring);
-  // family long-boat centre frame, the reference composition
-  const familyBoat = makeFamilyBoat();
-  familyBoat.position.set(3.1, 0.14, -6.4);
-  familyBoat.rotation.y = 1.32;
-  familyBoat.scale.setScalar(1.5);
-  scene.add(familyBoat);
+  // empty long boat centre frame, the reference composition
+  const longBoat = makeLongBoat();
+  longBoat.position.set(3.1, 0.14, -6.4);
+  longBoat.rotation.y = 1.32;
+  longBoat.scale.setScalar(1.5);
+  scene.add(longBoat);
   // soft mirror reflection in the clear blue water
-  const familyReflection = familyBoat.clone(true);
-  familyReflection.traverse((o) => {
+  const longBoatReflection = longBoat.clone(true);
+  longBoatReflection.traverse((o) => {
     if (o.isLight) { o.intensity = 0; return; }
     if (o.isMesh) {
       o.material = o.material.clone();
@@ -1397,14 +1272,14 @@ export function buildWorld(renderer) {
       o.castShadow = false; o.receiveShadow = false; o.renderOrder = 1;
     }
   });
-  familyReflection.position.set(3.1, 0.34, -6.4);
-  familyReflection.rotation.y = 1.32;
-  familyReflection.scale.set(1.5, -0.95, 1.5);
-  scene.add(familyReflection);
-  const familyFoam = new THREE.Mesh(new THREE.RingGeometry(1.4, 4.4, 36),
+  longBoatReflection.position.set(3.1, 0.34, -6.4);
+  longBoatReflection.rotation.y = 1.32;
+  longBoatReflection.scale.set(1.5, -0.95, 1.5);
+  scene.add(longBoatReflection);
+  const longBoatFoam = new THREE.Mesh(new THREE.RingGeometry(1.4, 4.4, 36),
     new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
-  familyFoam.rotation.x = -Math.PI / 2; familyFoam.scale.set(1.5, 0.55, 1);
-  familyFoam.position.set(3.1, 0.06, -6.4); scene.add(familyFoam);
+  longBoatFoam.rotation.x = -Math.PI / 2; longBoatFoam.scale.set(1.5, 0.55, 1);
+  longBoatFoam.position.set(3.1, 0.06, -6.4); scene.add(longBoatFoam);
   // second small boat far off for depth
   const farBoat = makeBoat();
   farBoat.scale.setScalar(0.92);
@@ -1679,12 +1554,12 @@ export function buildWorld(renderer) {
         u.left.rotation.z = flap; u.right.rotation.z = -flap;
       }
       boat.position.y = 0.16 + Math.sin(t * 1.3) * 0.07;
-      familyBoat.position.y = 0.14 + Math.sin(t * 1.25 + 0.6) * 0.06;
-      familyBoat.rotation.z = Math.sin(t * 1.05 + 0.4) * 0.022;
-      familyBoat.rotation.x = Math.cos(t * 0.9) * 0.016;
-      familyReflection.position.y = 0.34 - Math.sin(t * 1.25 + 0.6) * 0.04;
-      familyFoam.material.opacity = 0.17 + Math.sin(t * 2.0) * 0.06;
-      for (const member of familyBoat.userData.members) {
+      longBoat.position.y = 0.14 + Math.sin(t * 1.25 + 0.6) * 0.06;
+      longBoat.rotation.z = Math.sin(t * 1.05 + 0.4) * 0.022;
+      longBoat.rotation.x = Math.cos(t * 0.9) * 0.016;
+      longBoatReflection.position.y = 0.34 - Math.sin(t * 1.25 + 0.6) * 0.04;
+      longBoatFoam.material.opacity = 0.17 + Math.sin(t * 2.0) * 0.06;
+      for (const member of longBoat.userData.members) {
         const u = member.userData;
         u.headG.rotation.y = Math.sin(t * 0.6 + u.phase) * 0.22;
         u.headG.rotation.x = Math.sin(t * 0.85 + u.phase) * 0.06;
