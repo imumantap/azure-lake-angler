@@ -865,25 +865,6 @@ function makeAngler() {
   return g;
 }
 
-/* ---------- empty long boat (reference style, no extra characters) ---------- */
-function makeLongBoat() {
-  const g = new THREE.Group();
-  const boat = makeBoat();
-  boat.scale.set(1.12, 1, 1.62); // long canoe like the reference
-  g.add(boat);
-  const members = []; // one angler only (on the dock) — no extra characters
-  // green + blue buckets in the boat, like the reference
-  for (const [bx, bz, col] of [[-0.42, -0.05, 0x27ae60], [-0.45, 1.65, 0x2478c2]]) {
-    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.21, 0.44, 14),
-      mat({ color: col, roughness: 0.5 }));
-    bucket.position.set(bx, 0.28, bz); bucket.castShadow = true; g.add(bucket);
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.02, 6, 18, Math.PI),
-      mat({ color: 0x5a6a74, metalness: 0.7, roughness: 0.4 }));
-    handle.position.set(bx, 0.5, bz); g.add(handle);
-  }
-  g.userData.members = members;
-  return g;
-}
 function makeLotus(scale = 1, color = 0xff8fb3) {
   const g = new THREE.Group();
   const pad = new THREE.Mesh(new THREE.CircleGeometry(0.85, 18, 0.45, 5.4),
@@ -1255,31 +1236,6 @@ export function buildWorld(renderer) {
   const mooring = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ropePts), 20, 0.03, 6),
     mat({ color: 0xcbb489, roughness: 1 }));
   scene.add(mooring);
-  // empty long boat centre frame, the reference composition
-  const longBoat = makeLongBoat();
-  longBoat.position.set(3.1, 0.14, -6.4);
-  longBoat.rotation.y = 1.32;
-  longBoat.scale.setScalar(1.5);
-  scene.add(longBoat);
-  // soft mirror reflection in the clear blue water
-  const longBoatReflection = longBoat.clone(true);
-  longBoatReflection.traverse((o) => {
-    if (o.isLight) { o.intensity = 0; return; }
-    if (o.isMesh) {
-      o.material = o.material.clone();
-      o.material.transparent = true; o.material.opacity = 0.26;
-      o.material.depthWrite = false;
-      o.castShadow = false; o.receiveShadow = false; o.renderOrder = 1;
-    }
-  });
-  longBoatReflection.position.set(3.1, 0.34, -6.4);
-  longBoatReflection.rotation.y = 1.32;
-  longBoatReflection.scale.set(1.5, -0.95, 1.5);
-  scene.add(longBoatReflection);
-  const longBoatFoam = new THREE.Mesh(new THREE.RingGeometry(1.4, 4.4, 36),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
-  longBoatFoam.rotation.x = -Math.PI / 2; longBoatFoam.scale.set(1.5, 0.55, 1);
-  longBoatFoam.position.set(3.1, 0.06, -6.4); scene.add(longBoatFoam);
   // second small boat far off for depth
   const farBoat = makeBoat();
   farBoat.scale.setScalar(0.92);
@@ -1554,19 +1510,6 @@ export function buildWorld(renderer) {
         u.left.rotation.z = flap; u.right.rotation.z = -flap;
       }
       boat.position.y = 0.16 + Math.sin(t * 1.3) * 0.07;
-      longBoat.position.y = 0.14 + Math.sin(t * 1.25 + 0.6) * 0.06;
-      longBoat.rotation.z = Math.sin(t * 1.05 + 0.4) * 0.022;
-      longBoat.rotation.x = Math.cos(t * 0.9) * 0.016;
-      longBoatReflection.position.y = 0.34 - Math.sin(t * 1.25 + 0.6) * 0.04;
-      longBoatFoam.material.opacity = 0.17 + Math.sin(t * 2.0) * 0.06;
-      for (const member of longBoat.userData.members) {
-        const u = member.userData;
-        u.headG.rotation.y = Math.sin(t * 0.6 + u.phase) * 0.22;
-        u.headG.rotation.x = Math.sin(t * 0.85 + u.phase) * 0.06;
-        u.rodG.rotation.x = -0.78 + Math.sin(t * 1.15 + u.phase) * 0.045;
-        u.arms[0].shoulder.rotation.x = 0.95 + Math.sin(t * 1.15 + u.phase) * 0.05;
-        u.arms[1].shoulder.rotation.x = 1.17 + Math.sin(t * 1.15 + u.phase) * 0.05;
-      }
       beamPivot.rotation.y = t * 0.35;
       boat.rotation.z = Math.sin(t * 1.1) * 0.035;
       boat.rotation.x = Math.cos(t * 0.9) * 0.025;
