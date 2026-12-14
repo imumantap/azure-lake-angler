@@ -32,7 +32,7 @@ button:hover{background:rgba(16,80,110,.9)}button:active{transform:scale(.95)}bu
 #powerfill{height:100%;width:0%;background:linear-gradient(90deg,#37d67a,#ffd76a,#ff5a4e)}
 #tensionzone{position:absolute;top:0;bottom:0;background:rgba(55,214,122,.55);border-left:2px solid #37d67a;border-right:2px solid #37d67a}
 #tensionneedle{position:absolute;top:-2px;bottom:-2px;width:8px;margin-left:-4px;background:#fff;border-radius:4px;box-shadow:0 0 8px #fff}
-#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,rgba(3,20,32,.18),rgba(3,20,32,.5));padding:20px}
+#overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,rgba(3,20,32,.05),rgba(3,20,32,.34));padding:20px}
 #overlay h1{font-size:clamp(38px,8vw,76px);letter-spacing:.04em;text-shadow:0 4px 30px rgba(0,0,0,.75)}
 #overlay h1 span{color:#ffd76a}
 #overlay p{font-size:clamp(15px,2.4vw,20px);max-width:640px;margin:12px 0 22px;text-shadow:0 2px 12px rgba(0,0,0,.9);line-height:1.5}
@@ -46,6 +46,16 @@ button:hover{background:rgba(16,80,110,.9)}button:active{transform:scale(.95)}bu
 .shoprow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(140,220,255,.18)}
 .shoprow .desc{font-size:14px;opacity:.85;margin-top:2px}
 .sheet .close{margin-top:16px;width:100%}
+#fightpanel{top:calc(5.5vh + 172px);right:12px;width:270px;display:none}
+#fightpanel .fname{font-size:19px;font-weight:800;color:#ffd76a}
+#fightpanel .fstate{font-size:13px;font-weight:700;letter-spacing:.08em;color:#ffb0a0;margin:2px 0 8px}
+#fightpanel .flabel{font-size:11px;font-weight:700;letter-spacing:.14em;opacity:.85;margin-top:7px}
+#fightpanel .fbar{height:13px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:3px}
+#fightpanel .ffill{height:100%;border-radius:999px;transition:width .12s}
+#spotchips{top:calc(5.5vh + 150px);left:12px;display:flex;flex-direction:column;gap:6px}
+#spotchips button{text-align:left;font-size:13px;padding:7px 12px;border-radius:999px;opacity:.88}
+#spotchips button.on{background:linear-gradient(180deg,#ffb340,#f07f13);border-color:#ffe2ae;color:#fff;opacity:1}
+#baitlabel{top:calc(5.5vh + 268px);left:12px;font-size:13px}
 #catchcard{text-align:center}
 #catchcard .fishname{font-size:34px;font-weight:800;color:#ffd76a}
 #catchcard .rarity{font-size:15px;letter-spacing:.25em;font-weight:700;margin:4px 0 10px}
@@ -73,6 +83,19 @@ button:hover{background:rgba(16,80,110,.9)}button:active{transform:scale(.95)}bu
   </div>
  </div>
 </div>
+<div class="hud panel" id="fightpanel">
+ <div class="fname" id="fp-name">Golden Koi · 4.6 kg</div>
+ <div class="fstate" id="fp-state">LEAPING — keep gentle pressure</div>
+ <div class="flabel">LINE TENSION</div><div class="fbar"><div class="ffill" id="fp-tension" style="width:58%;background:#5ac8fa"></div></div>
+ <div class="flabel">DISTANCE TO THE DOCK</div><div class="fbar"><div class="ffill" id="fp-distance" style="width:64%;background:#37d67a"></div></div>
+ <div class="flabel">FISH STAMINA</div><div class="fbar"><div class="ffill" id="fp-stamina" style="width:72%;background:#c792ff"></div></div>
+</div>
+<div class="hud" id="spotchips">
+ <button data-spot="0" class="on">1 · Wooden Dock</button>
+ <button data-spot="1">2 · Pine Island</button>
+ <button data-spot="2">3 · Deep Channel</button>
+</div>
+<div class="hud panel" id="baitlabel">Bait: <b id="st-bait">Worm Bait</b></div>
 <div class="hud" id="bottombar">
  <div id="message"></div>
  <div class="meterwrap" id="powerwrap"><div class="meterlabel">CAST POWER — release to throw!</div>

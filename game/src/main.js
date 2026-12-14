@@ -25,7 +25,7 @@ const G = {
   prevMode: 'idle',
   coins: 40, xp: 0, level: 1, caught: 0, bestKg: 0, log: [],
   spot: 0, rodTier: 0, baitTier: 0,
-  hour: 7.2, weather: 'Clear', wind: 1,
+  hour: 17.35, // golden hour from the first frame weather: 'Clear', wind: 1,
   aim: 0, power: 0, powerDir: 1,
   bobberPos: new THREE.Vector3(), castFrom: new THREE.Vector3(), castTo: new THREE.Vector3(),
   castT: 0, waitT: 0, biteT: 0, nibbleT: 0,
@@ -56,6 +56,9 @@ function refreshHUD() {
   $('st-clock').textContent = fmtHour(G.hour);
   $('st-weather').textContent = G.weather;
   $('st-spot').textContent = '📍 ' + SPOTS[G.spot].name;
+  $('st-bait').textContent = BAIT_NAMES[G.baitTier];
+  document.querySelectorAll('#spotchips button').forEach((b) =>
+    b.classList.toggle('on', Number(b.dataset.spot) === G.spot));
 }
 function setAction(label, bite = false) {
   const b = $('btn-action'); b.textContent = label; b.classList.toggle('bite', bite);
@@ -64,7 +67,7 @@ function setAction(label, bite = false) {
 // ---------- rod + line visuals ----------
 const ROD_REST = -0.85;
 function rodTipWorld() {
-  const tip = new THREE.Vector3(0, 3.6, 0);
+  const tip = new THREE.Vector3(0, 3.7, 0);
   return world.rodPivot.localToWorld(tip.clone());
 }
 function updateLine(target) {
@@ -81,19 +84,7 @@ function updateLine(target) {
   pos.needsUpdate = true;
 }
 function poseAngler(rodAngle, lean = 0) {
-  world.rodPivot.rotation.x = rodAngle;
-  world.rodPivot.rotation.z = -G.aim * 0.35;
-  world.angler.rotation.x = lean;
-  // arms reach toward the rod grip
-  const grip = new THREE.Vector3(0.25, 1.55, -0.45);
-  for (const [arm, side] of [[world.armL, -1], [world.armR, 1]]) {
-    const shoulder = new THREE.Vector3(side * 0.42, 1.72, 0);
-    const hand = grip.clone(); hand.x += side * 0.08; hand.y += side > 0 ? 0.12 : -0.1;
-    const mid = shoulder.clone().add(hand).multiplyScalar(0.5);
-    arm.position.copy(mid);
-    arm.lookAt(world.angler.localToWorld(hand.clone()));
-    arm.rotateX(Math.PI / 2);
-  }
+  world.poseAngler(rodAngle, lean, G.aim, elapsed);
 }
 
 // ---------- flow ----------
@@ -151,10 +142,13 @@ function hookFish() {
   G.fishStamina = 0.55 + species.fight * 0.75;
   G.tension = 0.5; G.mode = 'fighting';
   if (G.fishMesh) scene.remove(G.fishMesh);
-  G.fishMesh = makeFishMesh(species, 0.75 + Math.cbrt(G.fish.kg) * 0.42);
+  G.fishMesh = makeFishMesh(species, 1.05 + Math.cbrt(G.fish.kg) * 0.58);
   G.fishMesh.position.copy(G.bobberPos); scene.add(G.fishMesh);
   world.bobber.visible = false;
   $('tensionwrap').style.display = 'block';
+  $('fightpanel').style.display = 'block';
+  $('fp-name').textContent = species.name + ' · ' + G.fish.kg.toFixed(2) + ' kg';
+  $('fp-name').style.color = RARITY[species.rarity].color;
   const zone = $('tensionzone');
   const half = 0.21 - species.fight * 0.045 + G.rodTier * 0.02;
   zone.style.left = ((0.5 - half) * 100) + '%';
@@ -166,6 +160,7 @@ function hookFish() {
 }
 function loseFish(why) {
   $('tensionwrap').style.display = 'none';
+  $('fightpanel').style.display = 'none';
   if (G.fishMesh) { scene.remove(G.fishMesh); G.fishMesh = null; }
   world.line.visible = false;
   sfx.lineSnap();
@@ -174,6 +169,7 @@ function loseFish(why) {
 }
 function landFish() {
   $('tensionwrap').style.display = 'none';
+  $('fightpanel').style.display = 'none';
   const f = G.fish;
   G.caught++; G.coins += f.coins; G.xp += f.xp;
   G.bestKg = Math.max(G.bestKg, f.kg);
@@ -282,6 +278,14 @@ $('btn-shop-close').onclick = () => toggleShop(false);
 $('btn-help').onclick = toggleHelp;
 $('btn-help-close').onclick = toggleHelp;
 $('btn-spot').onclick = cycleSpot;
+document.querySelectorAll('#spotchips button').forEach((b) => {
+  b.onclick = () => {
+    if (['waiting', 'bite', 'fighting', 'casting'].includes(G.mode)) { message('Finish this cast first!'); return; }
+    G.spot = Number(b.dataset.spot);
+    message('📍 ' + SPOTS[G.spot].name + ' — ' + SPOTS[G.spot].desc);
+    sfx.uiClick(); refreshHUD();
+  };
+});
 $('btn-camera').onclick = cycleCamera;
 $('btn-pause').onclick = togglePause;
 $('btn-sound').onclick = () => { sfx.initAudio(); $('btn-sound').textContent = sfx.setSound(!sfx.soundOn()) ? '🔊' : '🔇'; };
@@ -313,8 +317,8 @@ function updateCamera(dt, t) {
   let wantPos, wantLook;
   if (G.mode === 'title') {
     const a = t * 0.07;
-    wantPos = new THREE.Vector3(9 + Math.sin(a) * 5, 4.4 + Math.sin(t * 0.23) * 0.9, 3 + Math.cos(a) * 3.5);
-    wantLook = new THREE.Vector3(-3, 1.1, -20);
+    wantPos = new THREE.Vector3(7.6 + Math.sin(a) * 3.4, 3.6 + Math.sin(t * 0.23) * 0.7, 7.5 + Math.cos(a) * 2.6);
+    wantLook = new THREE.Vector3(-2.5, 1.2, -18);
   } else if (G.mode === 'casting' || G.mode === 'waiting' || G.mode === 'bite') {
     const bp = world.bobber.position;
     wantPos = new THREE.Vector3(bp.x * 0.45 + 6.5, 4.4, bp.z * 0.4 + 9);
@@ -380,7 +384,7 @@ function frame(now) {
     if (G.power <= 0) { G.power = 0; G.powerDir = 1; }
     $('powerfill').style.width = (G.power * 100) + '%';
   } else if (G.mode === 'casting') {
-    G.castT += dt * 1.5;
+    if (!G.shotFreeze) G.castT += dt * 1.5;
     const k = Math.min(1, G.castT);
     const p = G.castFrom.clone().lerp(G.castTo, k);
     p.y = G.castFrom.y * (1 - k) + Math.sin(k * Math.PI) * (3 + G.power * 4);
@@ -417,11 +421,18 @@ function frame(now) {
     if (G.reelHeld && Math.random() < dt * 14) sfx.reelClick();
     $('tensionneedle').style.left = (G.tension * 100) + '%';
     $('tensionneedle').style.background = inZone ? '#37d67a' : '#ff5a4e';
+    $('fp-tension').style.width = (G.tension * 100) + '%';
+    $('fp-tension').style.background = inZone ? '#37d67a' : '#ff5a4e';
+    const distK = THREE.MathUtils.clamp(G.fishMesh.position.distanceTo(new THREE.Vector3(0, 0, -3.2)) / 26, 0, 1);
+    $('fp-distance').style.width = (distK * 100) + '%';
+    $('fp-stamina').style.width = (THREE.MathUtils.clamp(G.fishStamina / (0.55 + fight * 0.75), 0, 1) * 100) + '%';
+    $('fp-state').textContent = surge ? 'LEAPING — keep gentle pressure'
+      : G.reelHeld ? 'REELING — steady, steady…' : 'RUNNING — ease off the line';
     // fish thrashes toward the dock as it tires
     const home = new THREE.Vector3(0, 0.25, -3.2);
     const k = 1 - Math.max(0, G.fishStamina) / (0.55 + fight * 0.75);
     const fp = G.bobberPos.clone().lerp(home, k * 0.88);
-    fp.y = 0.18 + Math.abs(Math.sin(t * 5.2)) * 0.55 * (0.4 + fight * 0.6);
+    fp.y = 0.22 + Math.pow(Math.abs(Math.sin(t * 3.4)), 1.4) * 1.55 * (0.45 + fight * 0.65);
     fp.x += Math.sin(t * 3.1) * 0.8 * (1 - k * 0.6);
     G.fishMesh.position.copy(fp);
     G.fishMesh.rotation.y = Math.sin(t * 3.1) * 0.7 + 2.6;
@@ -455,24 +466,30 @@ if (SHOT) {
     if (SHOT === 'title') { G.hour = 17.9; return; }
     startGame();
     if (SHOT === 'cast') {
-      G.hour = 8.4; G.power = 0.82; G.mode = 'charging'; releaseCast();
-      G.castT = 0.62;
+      G.hour = 17.5; G.power = 0.82; G.mode = 'charging'; releaseCast();
+      G.castT = 0.62; G.shotFreeze = true;
       const p = G.castFrom.clone().lerp(G.castTo, 0.62);
       p.y = G.castFrom.y * 0.38 + Math.sin(0.62 * Math.PI) * 6.2;
       world.bobber.position.copy(p); updateLine(p);
       message('Cast away! 🎣');
     } else if (SHOT === 'fight') {
-      G.hour = 17.6; G.spot = 1;
-      G.bobberPos.set(-7.5, 0, -17);
-      G.pendingSpecies = SPECIES[6]; // Northern Pike
+      G.hour = 18.05; G.spot = 1;
+      G.bobberPos.set(-5.5, 0, -14.5);
+      G.pendingSpecies = SPECIES[11]; // Golden Koi, legendary
       hookFish();
-      G.fish = { species: SPECIES[6], kg: 4.6, cm: 82, coins: 118, xp: 55 };
+      G.fish = { species: SPECIES[11], kg: 4.62, cm: 88, coins: 1180, xp: 400 };
       G.tension = 0.58; G.reelHeld = false; G.shotFreeze = true;
       $('tensionneedle').style.left = '58%';
+      $('fp-name').textContent = 'Golden Koi · 4.62 kg';
+      $('fp-state').textContent = 'LEAPING — keep gentle pressure';
+      $('fp-tension').style.width = '58%';
+      $('fp-distance').style.width = '46%';
+      $('fp-stamina').style.width = '64%';
+      message('👑 Golden Koi leaps for the lantern light — gentle pressure!');
       G.caught = 7; G.coins = 386; G.level = 3; G.bestKg = 4.6;
       refreshHUD();
     } else if (SHOT === 'log') {
-      G.hour = 18.8; G.spot = 2;
+      G.hour = 18.55; G.spot = 2;
       G.log = [
         { name: 'Golden Carp', kg: 2.4, cm: 54, coins: 48, rarity: 'uncommon', hour: '09:12' },
         { name: 'Rainbow Trout', kg: 1.9, cm: 47, coins: 55, rarity: 'uncommon', hour: '10:03' },
